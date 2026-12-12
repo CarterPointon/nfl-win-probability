@@ -3,7 +3,7 @@
 A reproducible pipeline that predicts the home team's win probability for every NFL game from
 public play-by-play data, then measures that model honestly against the betting market.
 
-**[▶ Live app](LIVE-APP-URL)**: this week's
+**[▶ Live app](https://carterpointon-nfl-win-probability.share.connect.posit.cloud)**: this week's
 slate, a matchup-level breakdown of why the model leans the way it does, and the model's
 season-to-date track record.
 
