@@ -80,6 +80,15 @@ def pct(p) -> str:
 
 PLOTLY_JS = ui.tags.script(src="https://cdn.plot.ly/plotly-2.35.2.min.js")
 
+# The host shows the app inside a frame, and sites like GitHub refuse to load
+# in someone else's frame. Open every outside link in a new tab instead.
+EXTERNAL_LINKS_JS = ui.tags.script("""
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("a[href^='http']");
+  if (a && a.host !== location.host) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+}, true);
+""")
+
 
 def plot_html(fig: go.Figure) -> ui.HTML:
     """Render a Plotly figure as HTML (plotly.js is loaded once in the page head)."""
@@ -353,7 +362,7 @@ public data and the market disagree. It is not a money machine, and this app is 
 app_ui = ui.page_navbar(
     week_tab, track_tab, model_tab, about_tab,
     title=ui.span("🏈 NFL Win Probability", style="font-weight:700"),
-    header=ui.TagList(ui.tags.style(CSS), PLOTLY_JS),
+    header=ui.TagList(ui.tags.style(CSS), PLOTLY_JS, EXTERNAL_LINKS_JS),
     fillable=False,
     window_title="NFL Win Probability Model",
 )
