@@ -1,0 +1,24 @@
+# Raw and processed data are rebuilt by scripts/run_pipeline.py
+data/
+
+# Local-only material from the original notebook version of the project
+archive/
+
+# Hugging Face Space build output (scripts/build_space.py)
+deploy/
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.claude/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

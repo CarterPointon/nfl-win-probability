@@ -1,0 +1,222 @@
+{
+  "season": 2026,
+  "week": 14,
+  "generated_utc": "2026-12-12 17:47 UTC",
+  "trained_through": "2026 week 13",
+  "model": {
+    "type": "margin_ols",
+    "units": "points of home margin",
+    "features": [
+      "net_epa_play_blended_diff",
+      "turnover_diff_blended_diff",
+      "point_diff_last5_diff",
+      "rest_days_diff",
+      "sos_so_far_diff",
+      "wins_last_season_diff",
+      "made_playoffs_last_season_diff",
+      "qb_value_diff",
+      "new_coach_diff",
+      "is_normal_starter_diff",
+      "new_qb_offseason_diff",
+      "net_epa_play_ewm_diff",
+      "net_success_ewm_diff",
+      "off_injury_load_diff",
+      "def_injury_load_diff",
+      "tz_travel",
+      "tz_travel_abs",
+      "west_team_early",
+      "div_game"
+    ],
+    "intercept": 2.7648269576063753,
+    "sigma": 13.118027674756284,
+    "coefficients": {
+      "net_epa_play_blended_diff": {
+        "label": "Team efficiency (blended net EPA/play)",
+        "coef": 16.259263612835525,
+        "std_err": 5.224154633606169,
+        "p_value": 0.0018699131101693064,
+        "ci_low": 6.01686509924126,
+        "ci_high": 26.501662126429792,
+        "sd": 0.14596636315504471
+      },
+      "turnover_diff_blended_diff": {
+        "label": "Turnover differential",
+        "coef": 0.26044821005468505,
+        "std_err": 0.35117340931201646,
+        "p_value": 0.4583442118251212,
+        "ci_low": -0.42805706167161567,
+        "ci_high": 0.9489534817809857,
+        "sd": 0.8368562691728207
+      },
+      "point_diff_last5_diff": {
+        "label": "Point differential, last 5",
+        "coef": 0.09543466772317909,
+        "std_err": 0.03677362419758291,
+        "p_value": 0.009489916959198555,
+        "ci_low": 0.023336856644259996,
+        "ci_high": 0.16753247880209818,
+        "sd": 10.776988518287169
+      },
+      "rest_days_diff": {
+        "label": "Rest days",
+        "coef": 0.1340532891145504,
+        "std_err": 0.0862620402477727,
+        "p_value": 0.12026146501750623,
+        "ci_low": -0.03507076152701838,
+        "ci_high": 0.30317733975611916,
+        "sd": 2.4743977637844496
+      },
+      "sos_so_far_diff": {
+        "label": "Strength of schedule so far",
+        "coef": 0.4148102810720352,
+        "std_err": 3.7041474437608883,
+        "p_value": 0.9108408960677697,
+        "ci_low": -6.847485139521489,
+        "ci_high": 7.6771057016655595,
+        "sd": 0.05890293335537778
+      },
+      "wins_last_season_diff": {
+        "label": "Wins last season",
+        "coef": -0.054959086967896725,
+        "std_err": 0.09561825842422544,
+        "p_value": 0.5654765816488236,
+        "ci_low": -0.2424267973715451,
+        "ci_high": 0.13250862343575165,
+        "sd": 4.328032424420295
+      },
+      "made_playoffs_last_season_diff": {
+        "label": "Made playoffs last season",
+        "coef": 1.4872893015201525,
+        "std_err": 0.48798553222348934,
+        "p_value": 0.00232088622213096,
+        "ci_low": 0.5305522520941828,
+        "ci_high": 2.444026350946122,
+        "sd": 0.687888635859777
+      },
+      "qb_value_diff": {
+        "label": "Starting QB EPA/play (shrunk)",
+        "coef": 13.692226605081652,
+        "std_err": 3.1098326464646675,
+        "p_value": 1.0974369159837843e-05,
+        "ci_low": 7.5951357818551015,
+        "ci_high": 19.789317428308202,
+        "sd": 0.0917793550348952
+      },
+      "new_coach_diff": {
+        "label": "New head coach",
+        "coef": -0.9225188704949704,
+        "std_err": 0.4573323622671442,
+        "p_value": 0.0437471585111315,
+        "ci_low": -1.819157778801963,
+        "ci_high": -0.025879962187977834,
+        "sd": 0.49881758145981664
+      },
+      "is_normal_starter_diff": {
+        "label": "Usual starting QB playing",
+        "coef": 2.4881749057741196,
+        "std_err": 0.43454905755681433,
+        "p_value": 1.1081783965844808e-08,
+        "ci_low": 1.6362045998853456,
+        "ci_high": 3.3401452116628936,
+        "sd": 0.5177608119914734
+      },
+      "new_qb_offseason_diff": {
+        "label": "New QB this offseason",
+        "coef": 0.2651768606867245,
+        "std_err": 0.3567482709015763,
+        "p_value": 0.457335798168318,
+        "ci_low": -0.4342584003035016,
+        "ci_high": 0.9646121216769507,
+        "sd": 0.6529441874489069
+      },
+      "net_epa_play_ewm_diff": {
+        "label": "Team efficiency (recency-weighted net EPA/play)",
+        "coef": -1.5111853986444574,
+        "std_err": 7.30005778632638,
+        "p_value": 0.8360130297836936,
+        "ci_low": -15.823568217261121,
+        "ci_high": 12.801197419972207,
+        "sd": 0.13065293512402973
+      },
+      "net_success_ewm_diff": {
+        "label": "Success rate (recency-weighted, net)",
+        "coef": 18.857543924372152,
+        "std_err": 8.070489682456941,
+        "p_value": 0.01951115439568033,
+        "ci_low": 3.0346639897261785,
+        "ci_high": 34.68042385901813,
+        "sd": 0.053233649143853486
+      },
+      "off_injury_load_diff": {
+        "label": "Offensive starters out (injury report)",
+        "coef": -0.7095808670511514,
+        "std_err": 0.24217917534124014,
+        "p_value": 0.0034098747232619363,
+        "ci_low": -1.1843936931459158,
+        "ci_high": -0.2347680409563871,
+        "sd": 0.8843781550366563
+      },
+      "def_injury_load_diff": {
+        "label": "Defensive starters out (injury report)",
+        "coef": -0.5213463554776631,
+        "std_err": 0.24059973334634724,
+        "p_value": 0.03030698348015568,
+        "ci_low": -0.9930625515001218,
+        "ci_high": -0.049630159455204326,
+        "sd": 0.8911189326203094
+      },
+      "tz_travel": {
+        "label": "Time zones the away team travelled east",
+        "coef": -0.4201898022148057,
+        "std_err": 0.19736888172397646,
+        "p_value": 0.033321604756021674,
+        "ci_low": -0.8071482447913765,
+        "ci_high": -0.03323135963823487,
+        "sd": 1.3862307921669321
+      },
+      "tz_travel_abs": {
+        "label": "Time zones crossed by the away team",
+        "coef": -0.8245859133085316,
+        "std_err": 0.26024121752749796,
+        "p_value": 0.0015441285308946384,
+        "ci_low": -1.3348109059672288,
+        "ci_high": -0.31436092064983423,
+        "sd": 1.011219287636383
+      },
+      "west_team_early": {
+        "label": "West-coast away team, 1 pm ET kickoff",
+        "coef": 2.0613085022160664,
+        "std_err": 1.0269842136269935,
+        "p_value": 0.04480427603272522,
+        "ci_low": 0.04781879510207343,
+        "ci_high": 4.074798209330059,
+        "sd": 0.29923498686787
+      },
+      "div_game": {
+        "label": "Division game",
+        "coef": -0.7190117683560167,
+        "std_err": 0.47184272864108506,
+        "p_value": 0.12763197743300456,
+        "ci_low": -1.64409948137949,
+        "ci_high": 0.2060759446674567,
+        "sd": 0.4809651120902833
+      }
+    },
+    "n_games": 3842,
+    "r2": 0.17398596035446656
+  },
+  "settings": {
+    "EWM_HALFLIFE_GAMES": 6,
+    "QB_SHRINKAGE_PLAYS": 400,
+    "QB_MIN_PLAYS": 50,
+    "QB_PRIOR_SEASON_WEIGHTS": [
+      1.0,
+      0.7,
+      0.5,
+      0.3
+    ],
+    "EXCLUDE_GARBAGE_TIME_QB": true,
+    "NEW_COACH_WINDOW": 10,
+    "FIRST_MODEL_SEASON": 2012
+  }
+}

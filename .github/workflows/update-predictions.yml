@@ -1,0 +1,84 @@
+name: Update predictions
+
+# Refreshes the current season from nflverse, rebuilds features, re-runs the
+# backtest and this week's predictions, commits the small artifacts back to
+# the repo, and redeploys the Hugging Face Space.
+#
+# Cron times are UTC. In Eastern Standard Time (Nov-Feb) they are:
+#   Tuesday  9:00 am ET  - Monday night's play-by-play is in; new week's slate
+#   Thursday 2:00 pm ET  - before Thursday Night Football
+#   Sunday  10:30 am ET  - final injury news, lines and projected starters
+# During daylight time (Sep-Oct) each runs one hour earlier, Eastern.
+# Months 9-12 and 1-2 only: no runs in the offseason.
+on:
+  schedule:
+    - cron: "0 14 * 9-12,1-2 2"
+    - cron: "0 19 * 9-12,1-2 4"
+    - cron: "30 15 * 9-12,1-2 0"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-predictions
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE: ${{ vars.HF_SPACE }}   # e.g. your-username/nfl-win-probability
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # Past seasons never change, so keep the raw nflverse files between runs.
+      - name: Restore raw data cache
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: nflverse-raw-${{ github.run_id }}
+          restore-keys: nflverse-raw-
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pipeline (re-download current season)
+        run: python scripts/run_pipeline.py --refresh
+
+      - name: Tests (leakage, odds, overrides)
+        run: pytest -q
+
+      - name: Commit updated artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts reports/figures
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          LABEL=$(python -c "import json; m = json.load(open('artifacts/model.json')); print(f\"{m['season']} week {m['week']}\")")
+          git commit -m "Automated update: predictions for $LABEL"
+          git push
+
+      - name: Deploy to Hugging Face Space
+        if: env.HF_TOKEN != '' && env.HF_SPACE != ''
+        run: |
+          python scripts/build_space.py
+          cd deploy/space
+          git init -q -b main
+          git lfs install --local
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Deploy from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
+          HF_USER="${HF_SPACE%%/*}"
+          git push --force "https://${HF_USER}:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main

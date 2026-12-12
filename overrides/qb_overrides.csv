@@ -1,0 +1,7 @@
+# Manual starting-QB overrides, for when nflverse's projected starter is wrong.
+# One row per team-game. "qb" is the player's full name as on the current
+# season roster (e.g. Lamar Jackson) or his gsis id (e.g. 00-0034796).
+# Rows for games that have already been played are ignored.
+# Example (remove the leading "# " to use):
+# 2026,14,BAL,Lamar Jackson,Jackson cleared to play Friday
+season,week,team,qb,note
