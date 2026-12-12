@@ -17,7 +17,18 @@ import pandas as pd
 import plotly.graph_objects as go
 from shiny import App, reactive, render, ui
 
-ARTIFACTS = Path(os.environ.get("ARTIFACTS_DIR", Path(__file__).resolve().parents[1] / "artifacts"))
+def _find_artifacts() -> Path:
+    """artifacts/ sits at the repo root, next to app/. ARTIFACTS_DIR overrides."""
+    if os.environ.get("ARTIFACTS_DIR"):
+        return Path(os.environ["ARTIFACTS_DIR"])
+    here = Path(__file__).resolve().parent
+    for cand in (here.parent / "artifacts", here / "artifacts", Path.cwd() / "artifacts"):
+        if (cand / "model.json").exists():
+            return cand
+    raise FileNotFoundError("Could not find artifacts/ (run scripts/run_pipeline.py first)")
+
+
+ARTIFACTS = _find_artifacts()
 
 META = json.loads((ARTIFACTS / "model.json").read_text())
 SLATE = pd.read_parquet(ARTIFACTS / "predictions_current_week.parquet")

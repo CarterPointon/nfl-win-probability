@@ -4,9 +4,6 @@ data/
 # Local-only material from the original notebook version of the project
 archive/
 
-# Hugging Face Space build output (scripts/build_space.py)
-deploy/
-
 # Python / tooling
 .venv/
 __pycache__/

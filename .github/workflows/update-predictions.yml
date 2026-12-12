@@ -2,7 +2,8 @@ name: Update predictions
 
 # Refreshes the current season from nflverse, rebuilds features, re-runs the
 # backtest and this week's predictions, commits the small artifacts back to
-# the repo, and redeploys the Hugging Face Space.
+# the repo. Posit Connect Cloud republishes the app automatically whenever the
+# repo changes, so that commit is also the deploy.
 #
 # Cron times are UTC. In Eastern Standard Time (Nov-Feb) they are:
 #   Tuesday  9:00 am ET  - Monday night's play-by-play is in; new week's slate
@@ -28,9 +29,6 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-      HF_SPACE: ${{ vars.HF_SPACE }}   # e.g. your-username/nfl-win-probability
     steps:
       - uses: actions/checkout@v4
 
@@ -68,17 +66,3 @@ jobs:
           LABEL=$(python -c "import json; m = json.load(open('artifacts/model.json')); print(f\"{m['season']} week {m['week']}\")")
           git commit -m "Automated update: predictions for $LABEL"
           git push
-
-      - name: Deploy to Hugging Face Space
-        if: env.HF_TOKEN != '' && env.HF_SPACE != ''
-        run: |
-          python scripts/build_space.py
-          cd deploy/space
-          git init -q -b main
-          git lfs install --local
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -q -m "Deploy from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
-          HF_USER="${HF_SPACE%%/*}"
-          git push --force "https://${HF_USER}:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main

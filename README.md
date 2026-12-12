@@ -3,7 +3,7 @@
 A reproducible pipeline that predicts the home team's win probability for every NFL game from
 public play-by-play data, then measures that model honestly against the betting market.
 
-**[▶ Live app on Hugging Face](https://huggingface.co/spaces/YOUR-HF-USERNAME/nfl-win-probability)**: this week's
+**[▶ Live app](LIVE-APP-URL)**: this week's
 slate, a matchup-level breakdown of why the model leans the way it does, and the model's
 season-to-date track record.
 
@@ -168,9 +168,10 @@ runs the whole pipeline on a schedule during the season (September–February):
 earlier because GitHub's cron runs on UTC. GitHub can also start scheduled runs some minutes late.)*
 
 Each run re-downloads the current season and rebuilds the features, backtest and predictions. It then
-runs the tests, commits the updated `artifacts/` and figures (the commit is made by `github-actions[bot]`),
-and redeploys the Hugging Face Space. If the tests fail, nothing is committed or deployed. It can also
-be started by hand from the repo's **Actions** tab.
+runs the tests and commits the updated `artifacts/` and figures (the commit is made by
+`github-actions[bot]`). The app is hosted on [Posit Connect Cloud](https://connect.posit.cloud), which
+republishes it automatically whenever the repo changes, so that commit is also the deploy. If the tests
+fail, nothing is committed. It can also be started by hand from the repo's **Actions** tab.
 
 ## Project structure
 
@@ -186,11 +187,10 @@ be started by hand from the repo's **Actions** tab.
 │   └── report.py        # README figures
 ├── scripts/
 │   ├── run_pipeline.py  # data -> features -> backtest -> model -> predictions
-│   ├── experiments.py   # model-selection sweep (2018–25 only)
-│   └── build_space.py   # package the app for Hugging Face Spaces
-├── app/app.py           # Shiny for Python app (reads artifacts/ only)
+│   └── experiments.py   # model-selection sweep (2018–25 only)
+├── app/                 # Shiny for Python app (reads artifacts/ only) + its requirements.txt
 ├── overrides/           # qb_overrides.csv
-├── .github/workflows/   # scheduled update + deploy
+├── .github/workflows/   # scheduled update
 ├── artifacts/           # small committed outputs the app reads
 ├── reports/             # figures + experiment results
 └── tests/               # leakage, odds and override tests
@@ -215,8 +215,10 @@ season, then predicts the next unplayed week:
 
 ```bash
 python scripts/run_pipeline.py --refresh
-python scripts/build_space.py      # then push deploy/space/ to the Hugging Face Space
+git add artifacts reports/figures && git commit -m "Update predictions" && git push
 ```
+
+Pushing is the deploy: Connect Cloud republishes the app from the repo.
 
 ## Limitations and next steps
 
