@@ -16,49 +16,63 @@ before that week, exactly as it runs live (walk-forward validation). Features an
 on 2018–25 scores only. 2026 (weeks 1–13) results were visible during development, so treat that column
 as a check rather than a pristine holdout.
 
-| Model | Log loss 2018–25 | Log loss 2026 | Accuracy 2018–25 |
+| | Log loss 2018–25 | Log loss 2026 | Accuracy 2018–25 |
 |---|---|---|---|
-| Betting market (de-vigged moneyline) | **0.609** | **0.611** | **66.6%** |
-| Market + model v4 | 0.610 | 0.621 | 65.7% |
-| **Model v4 (final)** | 0.623 | 0.625 | 64.8% |
-| All 11 original features | 0.628 | 0.629 | 64.7% |
-| Model v2 (recency-weighted, 5 features) | 0.629 | 0.635 | 64.8% |
-| Model v1 (original 4 features) | 0.630 | 0.635 | 63.9% |
-| Gradient boosting (v4 features) | 0.637 | 0.649 | 64.7% |
+| Betting market alone (de-vigged moneyline) | **0.609** | **0.611** | **66.6%** |
+| My model + market line | 0.610 | 0.621 | 65.7% |
+| **My model alone** | 0.623 | 0.625 | 64.8% |
 
 *2,119 games (2018–25) and 193 games (2026). Lower log loss is better; always picking the home team
-scores about 0.69. Every row uses the current QB rating, so v1 and v2 score slightly better here than
-when they were built.*
+scores about 0.69. "My model + market line" feeds the market's probability and the model's features
+into one regression.*
 
 **What this shows:**
 
-- **The market is still better.** The model has closed about a third of the original gap (0.631 → 0.623,
-  against 0.609). Adding the model to the market line slightly *worsens* log loss, so the market
-  already knows what these features know.
-- **v4 is a real improvement over v1.** It beats v1 and the 11-feature model in all 9 seasons
-  (2018–2026). The average gain over v1 on 2018–25 is 0.0066 log loss, about 2.8 standard errors.
-- **What helped:** predicting the point margin instead of win/loss (more signal per game), non-QB
-  injuries weighted by snap share, a longer-memory QB rating, and travel across time zones.
-- **What didn't, and why that matters:** special teams, pass/run splits, early-down EPA, sack rates,
-  opponent-adjusted EPA and an opponent-adjusted points rating, injuries split by position, bye-week and
-  short-week flags, recency-weighted training, gradient boosting and stronger regularization. Most of
-  these correlate 0.95+ with what the model already has. The remaining gap to the market comes from
-  information that isn't in public play-by-play (practice reports, weather, motivation late in the
-  season, sharp money), not from better summaries of past games. Every candidate is in
-  `reports/experiments_round2.csv` and `reports/experiments_round3.csv`.
-- **A market-informed variant was tested and left out.** Team ratings built from *earlier weeks'*
-  point spreads (leak-free, nflverse data) would lower log loss to about 0.621. I kept the model
-  independent of betting lines so the model-vs-market comparison stays clean.
+- **The market is better.** Adding the model to the market line slightly *worsens* log loss, so the
+  market already knows what these public stats know. The remaining gap comes from information that
+  isn't in play-by-play (practice reports, weather, late-season motivation, sharp money), not from
+  better summaries of past games: see [How the model evolved](#how-the-model-evolved).
 - **The model is well calibrated.** When it says 70%, the home team wins about 70% of the time (below).
 - **It would not have made money.** Betting 1 unit wherever the model beat the de-vigged market by 3+
   points: 1,461 bets in 2018–25 returned **−4.3%**, and 126 bets in 2026 returned −8.1%. That is about
   the bookmaker's margin, which means the disagreements are mostly noise.
-- **"New head coach" faded.** On 2018–23 alone it looked significant (p = 0.002). With 2012–2026 data it
-  is borderline (p = 0.04), a reminder of how fragile small-sample significance is.
 
 | Calibration | What drives the model |
 |---|---|
 | ![Calibration](reports/figures/calibration.png) | ![Coefficients](reports/figures/coefficients.png) |
+
+## How the model evolved
+
+The current model is version 4. Each version was scored the same way (walk-forward, 2018–25), and
+every candidate I tried is saved in `reports/experiments_round1.csv`, `_round2.csv` and `_round3.csv`.
+
+| Version | Log loss 2018–25 | Log loss 2026 | Accuracy 2018–25 |
+|---|---|---|---|
+| **v4: + longer-memory QB rating, travel, division games (current)** | **0.623** | **0.625** | 64.8% |
+| v3: margin regression + injury reports | 0.625 | 0.628 | 64.7% |
+| All 11 original features (logistic) | 0.628 | 0.629 | 64.7% |
+| v2: recency-weighted ratings, 5 features | 0.629 | 0.635 | 64.8% |
+| v1: original notebook, 4 features | 0.630 | 0.635 | 63.9% |
+| Gradient boosting (v4 features) | 0.637 | 0.649 | 64.7% |
+
+*v3 is shown as it was built; the other rows use the current QB rating, so v1 and v2 score slightly
+better here than they did originally (0.631 for v1).*
+
+- **v4 is a real improvement over v1.** It beats v1 and the 11-feature model in all 9 seasons
+  (2018–2026). The average gain over v1 on 2018–25 is 0.0066 log loss, about 2.8 standard errors, and it
+  closes about a third of v1's gap to the market (0.631 → 0.623, against 0.609).
+- **What helped:** predicting the point margin instead of win/loss (more signal per game), non-QB
+  injuries weighted by snap share, refitting every week, a longer-memory QB rating, and travel across
+  time zones.
+- **What didn't, and why that matters:** special teams, pass/run splits, early-down EPA, sack rates,
+  opponent-adjusted EPA and an opponent-adjusted points rating, injuries split by position, bye-week and
+  short-week flags, recency-weighted training, gradient boosting and stronger regularization. Most of
+  these correlate 0.95+ with what the model already has.
+- **A market-informed variant was tested and left out.** Team ratings built from *earlier weeks'*
+  point spreads (leak-free, nflverse data) would lower log loss to about 0.621. I kept the model
+  independent of betting lines so the model-vs-market comparison stays clean.
+- **"New head coach" faded.** On 2018–23 alone it looked significant (p = 0.002). With 2012–2026 data it
+  is borderline (p = 0.04), a reminder of how fragile small-sample significance is.
 
 ## How it works
 
@@ -71,7 +85,7 @@ before kickoff. Rolling stats are shifted one game, and the QB and rookie anchor
 `tests/test_pipeline.py` checks this directly: it deletes every game after a given week, rebuilds,
 and asserts that week's features don't change.
 
-Model v4 uses 19 features:
+The current model (v4) uses 19 features:
 
 | Feature | Definition |
 |---|---|

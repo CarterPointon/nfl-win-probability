@@ -16,9 +16,8 @@ BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
 SERIES = {
+    "v4_final": ("My model", BLUE),
     "market_only": ("Betting market", ORANGE),
-    "v4_final": ("Model v4 (final)", BLUE),
-    "v1_original": ("Model v1 (original)", AQUA),
 }
 
 
@@ -42,7 +41,7 @@ def season_log_loss(by_season: pd.DataFrame, path):
     ax.set_title("Out-of-sample log loss by season (2026 = through week 13)",
                  loc="left", color=INK, fontsize=12)
     _style(ax)
-    ax.legend(frameon=False, fontsize=9, loc="upper left", ncol=3)
+    ax.legend(frameon=False, fontsize=9, loc="upper left", ncol=2)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
@@ -61,7 +60,7 @@ def calibration(bt: pd.DataFrame, path, bins=10):
     ax.set_xlim(0, 1); ax.set_ylim(0, 1)
     ax.set_xlabel("Predicted home win probability", color=INK2)
     ax.set_ylabel("Actual home win rate", color=INK2)
-    ax.set_title(f"Calibration, model v4 ({len(d):,} out-of-sample games)",
+    ax.set_title(f"Calibration, my model ({len(d):,} out-of-sample games)",
                  loc="left", color=INK, fontsize=11)
     _style(ax)
     fig.tight_layout()
@@ -83,7 +82,12 @@ def coefficients(coef: dict, path):
                 fmt="none", ecolor=INK2, elinewidth=1, capsize=3)
     ax.axvline(0, color=AXIS, lw=1)
     ax.set_yticks(y, rows["label"], color=INK, fontsize=9.5)
-    ax.set_xlabel("Points of home margin per 1 SD of the feature (95% CI)", color=INK2)
+    # Direction labels and caption, all centred on the zero line.
+    below = dict(xy=(0, 0), xycoords=("data", "axes fraction"), textcoords="offset points", va="top")
+    for text, ha in (("← helps the away team ", "right"), (" helps the home team →", "left")):
+        ax.annotate(text, xytext=(0, -24), ha=ha, fontsize=9.5, color=INK, **below)
+    ax.annotate("Points of predicted home margin, per 1 SD gap (95% CI)", xytext=(0, -42),
+                ha="center", fontsize=9.5, color=INK2, **below)
     ax.set_title(f"What drives the model (fit on {coef['n_games']:,} games)", loc="left",
                  color=INK, fontsize=11)
     _style(ax)
