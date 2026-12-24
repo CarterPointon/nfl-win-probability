@@ -1,7 +1,7 @@
 {
   "season": 2026,
   "week": 16,
-  "generated_utc": "2026-12-22 20:11 UTC",
+  "generated_utc": "2026-12-24 23:21 UTC",
   "trained_through": "2026 week 15",
   "model": {
     "type": "margin_ols",
